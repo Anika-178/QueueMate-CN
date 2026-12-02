@@ -43,6 +43,22 @@ verify-all.bat
 
 `QueueServer` accepts sockets and assigns each connection to an executor thread. `QueueManager` synchronizes all queue mutations and is the single authoritative state holder. `TcpClient` uses a background reader thread, so Swing's Event Dispatch Thread never performs network I/O. `UnifiedMain` composes the admin view and multiple customer views in one Swing `JFrame` using `CardLayout`; the admin and every customer tab still use independent `TcpClient` instances. `AdminMain` and `CustomerMain` remain available as separate-process launch targets. State messages are newline-delimited and fields are separated by `|`; customer names and messages use URL-safe Base64 encoding. Production deployment would additionally require authentication, authorization, TLS encryption, persistence, and audit logging.
 
+## TCP Socket Operations — CN Lab 5 Mapping
+
+QueueMate already satisfies the TCP client-server diagram. The C-style operations are implemented by Java's standard socket APIs as follows:
+
+| Diagram operation | QueueMate Java equivalent | Source reference |
+|---|---|---|
+| Server `socket()` + `bind()` + `listen()` | `new ServerSocket(port)` creates, binds, and listens | `src/main/java/queuemate/server/QueueServer.java`, `start()` line 15 |
+| Server `accept()` | `socket.accept()` | `QueueServer.java`, `start()` line 15 |
+| Server `read()` | `BufferedReader.readLine()` reads `HELLO` and commands | `QueueServer.java`, `Connection.run()` lines 26 and 38 |
+| Server `write()` | `PrintWriter.println()` through `send()` | `QueueServer.java`, `Connection.send()` line 20 |
+| Client `socket()` + `connect()` | `new Socket()` and `socket.connect(...)` | `src/main/java/queuemate/client/TcpClient.java`, `connect()` line 7 |
+| Client `write()` | `PrintWriter.println()` for `HELLO` and commands | `TcpClient.java`, `connect()` and `command()` lines 7 and 16 |
+| Client `read()` | Background `BufferedReader.readLine()` | `TcpClient.java`, `readLoop()` line 8 |
+
+The server sequence is: create/listen, accept a connection, read `HELLO` and commands, process FIFO state, then write `TOKEN`, `RESULT`, `ERROR`, and `STATE` responses. The client sequence is: create/connect, write `HELLO` or a command, then read and parse the response on a background thread. The Java runtime and operating system perform the TCP three-way handshake internally during `Socket.connect()`; QueueMate does not manually implement SYN, SYN-ACK, or ACK packets. Multiple clients are handled by an executor-backed `Connection` per accepted socket, while synchronized queue methods preserve one authoritative FIFO state. TCP provides reliable, ordered, connection-oriented delivery. File transfer is a separate filename-based lab exercise and is intentionally not part of QueueMate's queue-management use case.
+
 ## Project structure
 
 ```text
