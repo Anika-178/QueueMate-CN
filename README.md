@@ -28,7 +28,7 @@ run-admin.bat
 run-client.bat
 ```
 
-For the complete demonstration, run `run-demo.bat`. It builds, starts a background server only when port 5050 is free, then opens one unified `QueueMate — Virtual Queue Management System` window. Use the top navigation to switch between Admin and Customer Dashboard. In Customer Dashboard, use **+ Demo Customer** to create multiple independent customer tabs; each tab owns its own TCP socket session and identity. Give each customer a different name and select **Get My Token**. In the admin view use **Call Next**, then **Complete Current** or **Skip Current**. Closing the unified application stops the demo-started server without stopping a pre-existing server.
+For the separate-process presentation, run `run-server.bat`, then `run-client.bat` and `run-admin.bat`. The standalone customer window uses **+ Add Customer** to create multiple independent customer tabs; each tab owns its own TCP socket session and identity. Give the tabs names such as Anika, Daksha, and Amulya, then select **Get My Token** in each tab. The separately running admin uses **Call Next**, then **Complete Current** or **Skip Current**. The existing `run-demo.bat` remains available for the unified CardLayout application.
 
 Automated checks:
 

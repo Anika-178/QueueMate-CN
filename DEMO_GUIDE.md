@@ -1,13 +1,16 @@
 # QueueMate Demo Guide
 
 1. Install JDK 17+ and open this folder in Command Prompt.
-2. Run `run-demo.bat`. One unified window opens after the independent server accepts TCP connections.
-3. Use **Customer Dashboard** in the top navigation. The first customer tab is already present; use **+ Demo Customer** twice to create two more independent customer sessions.
-4. In each tab, enter a distinct name and click **Get My Token**. Each tab connects through its own TCP socket.
-5. Switch to **Admin Dashboard**. Show that the waiting list contains the three tokens in request order.
-6. Click **Call Next**. The first customer's Now Serving indicator and live status update.
-7. Click **Complete Current**, then **Call Next**. Repeat with **Skip Current** for another token.
-8. Click **Reset Queue**, confirm, then switch through the customer tabs to show every session received the reset and can request a new token.
+2. Start the central server with `run-server.bat`.
+3. Start the standalone multi-customer client with `run-client.bat`.
+4. Click **+ Add Customer** until three tabs exist. Enter Anika, Daksha, and Amulya; each tab is an independent TCP customer session.
+5. Click **Get My Token** in each tab. The server should issue T001, T002, and T003 in request order.
+6. Start the separate admin process with `run-admin.bat`.
+7. Click **Call Next**. The Anika tab should show T001 as being served while all tabs receive a live state update.
+8. Click **Complete Current**, then **Call Next**. Repeat for T002 and T003; use **Skip Current** to demonstrate the skipped state.
+9. Click **Reset Queue**, confirm, and show that every customer tab receives the reset state and can request a new token.
+
+The unified `run-demo.bat` flow remains available separately, but this three-process flow is the recommended Computer Networks presentation because the server, customer application, and admin application are visibly independent.
 
 Expected output includes sequential tokens, FIFO service, synchronized waiting counts, and a clear called-token message. The customer tabs are independent TCP connections, not simulated in-process queue objects. Closing the unified window stops the server started by the demo script.
 
