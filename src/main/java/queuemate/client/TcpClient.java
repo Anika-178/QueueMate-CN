@@ -33,13 +33,13 @@ public final class TcpClient implements AutoCloseable {
         // CLIENT: socket()
         // Creates a new TCP client socket using Java's Socket class.
         // This socket is the endpoint for communication with QueueMate's server.
-        socket = new Socket();
+        socket = new Socket();//----------------------------
 
         // CLIENT: connect()
         // Establishes a TCP connection using the server IP address and port.
         // The 3000 ms timeout prevents waiting indefinitely for a connection.
         // TCP connection establishment is handled by the operating system.
-        socket.connect(new InetSocketAddress(host, port), 3000);
+        socket.connect(new InetSocketAddress(host, port), 3000);//-----------------------------------------
 
         out = new PrintWriter(
                 new BufferedWriter(new OutputStreamWriter(socket.getOutputStream())),
@@ -48,7 +48,7 @@ public final class TcpClient implements AutoCloseable {
         // CLIENT: write() - HELLO Message
         // Sends the client's role and encoded name to the server.
         // PrintWriter.println() transmits a newline-terminated TCP message.
-        out.println(Protocol.join("HELLO", role, Protocol.enc(name)));
+        out.println(Protocol.join("HELLO", role, Protocol.enc(name)));//------------------
         connected = true;
 
         reader = new Thread(this::readLoop, "QueueMate-network");
@@ -64,11 +64,11 @@ public final class TcpClient implements AutoCloseable {
             // BufferedReader.readLine() reads token responses and queue updates.
             // A background thread processes messages without freezing the Swing UI.
             String message;
-            while ((message = in.readLine()) != null) {
+            while ((message = in.readLine()) != null) {//------------------------
                 parse(message);
             }
         } catch (Exception e) {
-            eventListener.accept("Disconnected from server.");
+            eventListener.accept("Disconnected from server.");//-------------------------
         } finally {
             connected = false;
         }
