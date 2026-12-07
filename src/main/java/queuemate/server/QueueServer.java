@@ -34,7 +34,7 @@ public final class QueueServer implements AutoCloseable {
         // Creates a TCP server socket, binds it to port 5050,
         // and starts listening for incoming client connections.
         // Java's ServerSocket constructor performs these operations internally.
-        socket = new ServerSocket(port);
+        socket = new ServerSocket(port);-------------------------------------------------------------------
         running = true;
         pool = Executors.newCachedThreadPool();
         System.out.println("QueueMate server listening on TCP port " + socket.getLocalPort());
@@ -45,7 +45,7 @@ public final class QueueServer implements AutoCloseable {
                 // Waits for an incoming TCP connection from a client.
                 // Returns a new connected Socket for exchanging data with that client.
                 // The listening ServerSocket remains available for other clients.
-                Socket clientSocket = socket.accept();
+                Socket clientSocket = socket.accept();----------------------------------------------------------------------------
                 System.out.println("[TCP] accepted client " + clientSocket.getRemoteSocketAddress());
                 clients.add(new Connection(clientSocket));
             } catch (IOException e) {
@@ -76,7 +76,7 @@ public final class QueueServer implements AutoCloseable {
             // Assigns each accepted client connection to an executor thread.
             // Allows multiple customers and the administrator to communicate
             // with the server while sharing one synchronized FIFO queue.
-            pool.submit(this);
+            pool.submit(this);---------------------------------------------------------------------------------
         }
 
         void send(String message) {
@@ -85,7 +85,7 @@ public final class QueueServer implements AutoCloseable {
                 // Uses PrintWriter to transmit responses through the TCP socket.
                 // Sends token numbers, operation results, errors, and queue updates.
                 // println() adds a newline so the client can read each message.
-                out.println(message);
+                out.println(message);-------------------------------------------------------------------------------
 
                 if (message.startsWith("STATE|")) {
                     System.out.println("[TCP] wrote STATE snapshot to " + role);
@@ -104,14 +104,14 @@ public final class QueueServer implements AutoCloseable {
                 // Uses BufferedReader to receive data from a connected client.
                 // First reads the HELLO message, then commands such as REQUEST_TOKEN.
                 // readLine() waits for a complete newline-terminated message.
-                BufferedReader in = new BufferedReader(
+                BufferedReader in = new BufferedReader(-----------------------------------------------
                         new InputStreamReader(socket.getInputStream()));
 
                 // SERVER: write()
                 // Uses PrintWriter to transmit responses through the TCP socket.
                 // Sends token numbers, operation results, errors, and queue updates.
                 // println() adds a newline so the client can read each message.
-                out = new PrintWriter(
+                out = new PrintWriter(-----------------------------------------------------------------------------
                         new BufferedWriter(new OutputStreamWriter(socket.getOutputStream())),
                         true);
 
